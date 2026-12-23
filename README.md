@@ -12,9 +12,8 @@
 <a href="https://github.com/muhammad-fiaz/env.zig/actions/workflows/ci.yml"><img src="https://github.com/muhammad-fiaz/env.zig/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <img src="https://img.shields.io/badge/platforms-linux%20%7C%20windows%20%7C%20macos-blue" alt="Supported Platforms">
 <a href="https://github.com/muhammad-fiaz/env.zig/releases/latest"><img src="https://img.shields.io/github/v/release/muhammad-fiaz/env.zig?label=Latest%20Release&style=flat-square" alt="Latest Release"></a>
-<a href="https://pay.muhammadfiaz.com"><img src="https://img.shields.io/badge/Sponsor-pay.muhammadfiaz.com-ff69b4?style=flat&logo=heart" alt="Sponsor"></a>
-<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/Sponsor-GitHub-pink?style=social&logo=github" alt="GitHub Sponsors"></a>
 <a href="https://hits.sh/muhammad-fiaz/env.zig/"><img src="https://hits.sh/muhammad-fiaz/env.zig.svg?label=Visitors&extraCount=0&color=green" alt="Repo Visitors"></a>
+<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-181717?logo=github" alt="GitHub Sponsors"></a>
 
 <p><em>A production-grade, high-performance runtime .env library for Zig.</em></p>
 
@@ -29,7 +28,7 @@
 `env.zig` is a modern, high-performance environment configuration library for Zig, providing `.env` parsing, variable interpolation with OS environment fallback, schema validation, serialization, type-safe accessors, and native process environment support across Windows, Linux, and macOS.
 
 > [!TIP]
-> If you build with env.zig, make sure to give it a star. ⭐
+> If you build with env.zig, make sure to give it a star.
 
 > [!NOTE]
 > **Project maturity:** This project is production-ready and actively maintained. It provides a comprehensive `.env` and OS environment implementation with zero global state, allocator-aware ownership, and cross-platform guarantees. The project is actively evolving and welcomes production use and contributions.
@@ -37,7 +36,7 @@
 > **Custom OS environment from scratch:** Zig's standard library provides `std.process.Environ` as a thin wrapper, but not a full-featured env manager.
 > `env.zig` implements OS bridging **entirely from scratch**, including:
 > - **POSIX** `getenv` / `setenv` / `unsetenv` via `std.c.environ` with `setenv`/`unsetenv` externs, and `WTF-8` aware key validation
-> - **Windows** `GetEnvironmentVariableW` / `SetEnvironmentVariableW` / `GetEnvironmentStringsW` with `PEB` locking, `WTF-16LE ↔ WTF-8` conversion, `ERROR_ENVVAR_NOT_FOUND` handling via `SetLastError(0)`, and case-insensitive `Wyhash`/`eqlIgnoreCaseWtf8` matching
+> - **Windows** `GetEnvironmentVariableW` / `SetEnvironmentVariableW` / `GetEnvironmentStringsW` with `PEB` locking, `WTF-16LE WTF-8` conversion, `ERROR_ENVVAR_NOT_FOUND` handling via `SetLastError(0)`, and case-insensitive `Wyhash`/`eqlIgnoreCaseWtf8` matching
 > - **Interpolation** `${VAR}`, `$VAR`, `${VAR:-default}`, `${VAR:+alt}`, `${VAR:?err}`, nested `${MISSING:-${FALLBACK}}`, and `$env:VAR` / `${env:VAR}` (PowerShell `$env`) with OS fallback and circular-depth detection
 > - **Shell compat** `export KEY=val` prefix, `exportToRuntime` auto-sync, and prefix-filtered `APP_` loading
 > - **Temporary scopes** `Scope` / `EnvScope` / `Snapshot` with save/restore for `$env`-style isolation and child-process `Environ.Map` building
@@ -186,10 +185,10 @@ Add the dependency to your `build.zig.zon` file.
 
 ```zig
 .dependencies = .{
-    .env = .{
-        .url = "https://github.com/muhammad-fiaz/env.zig/archive/refs/tags/0.0.3.tar.gz",
-        .hash = "...", // Run `zig fetch <url>` to generate the hash.
-    },
+ .env = .{
+ .url = "https://github.com/muhammad-fiaz/env.zig/archive/refs/tags/0.0.3.tar.gz",
+ .hash = "...", // Run `zig fetch <url>` to generate the hash.
+ },
 },
 ```
 
@@ -207,9 +206,9 @@ To use a local checkout from another project, add a path dependency to your `bui
 
 ```zig
 .dependencies = .{
-    .env = .{
-        .path = "../env.zig",
-    },
+ .env = .{
+ .path = "../env.zig",
+ },
 },
 ```
 
@@ -219,8 +218,8 @@ After adding the dependency, import the module in your `build.zig`:
 
 ```zig
 const env_dep = b.dependency("env", .{
-    .target = target,
-    .optimize = optimize,
+ .target = target,
+ .optimize = optimize,
 });
 exe.root_module.addImport("env", env_dep.module("env"));
 ```
@@ -235,24 +234,24 @@ const Io = std.Io;
 const envMod = @import("env");
 
 pub fn main(init: std.process.Init) !void {
-    const io = init.io;
-    const allocator = init.gpa;
+ const io = init.io;
+ const allocator = init.gpa;
 
-    var env = envMod.Env.init(allocator, .{});
-    defer env.deinit();
+ var env = envMod.Env.init(allocator, .{});
+ defer env.deinit();
 
-    try env.load(".env");
-    try env.parseString("HOST=localhost\nPORT=8080\n");
+ try env.load(".env");
+ try env.parseString("HOST=localhost\nPORT=8080\n");
 
-    const host = env.get("HOST") orelse "localhost";
-    const port = env.getInt(u16, "PORT") orelse 3000;
-    const debug = env.getBool("DEBUG") orelse false;
+ const host = env.get("HOST") orelse "localhost";
+ const port = env.getInt(u16, "PORT") orelse 3000;
+ const debug = env.getBool("DEBUG") orelse false;
 
-    var stdoutBuffer: [0x100]u8 = undefined;
-    var stdoutWriter = Io.File.stdout().writer(io, &stdoutBuffer);
-    const stdout = &stdoutWriter.interface;
-    try stdout.print("host={s} port={d} debug={}\n", .{ host, port, debug });
-    try stdout.flush();
+ var stdoutBuffer: [0x100]u8 = undefined;
+ var stdoutWriter = Io.File.stdout().writer(io, &stdoutBuffer);
+ const stdout = &stdoutWriter.interface;
+ try stdout.print("host={s} port={d} debug={}\n", .{ host, port, debug });
+ try stdout.flush();
 }
 ```
 
@@ -278,10 +277,10 @@ defer map.deinit();
 
 // Temporary $env isolation (snapshot-backed, nesting LIFO)
 {
-    var scope = try runtime.scope(allocator);
-    defer scope.deinit();
-    try scope.set("TMP", "temporary");
-    // restored on deinit
+ var scope = try runtime.scope(allocator);
+ defer scope.deinit();
+ try scope.set("TMP", "temporary");
+ // restored on deinit
 }
 var snap = try runtime.snapshot(allocator);
 defer snap.deinit();
@@ -310,25 +309,25 @@ try env2.parseString("A=${HOME}\nB=${MISSING:-default}\n");
 
 ```zig
 const schema = envMod.schema.Schema.init(&.{
-    .{
-        .key = "DATABASE_URL",
-        .required = true,
-                .validatorsList = &.{ validators.required, validators.url },
-        .description = "Database connection URL",
-    },
-    .{
-        .key = "PORT",
-        .required = true,
-                .validatorsList = &.{ validators.required, validators.integer, validators.port },
-        .description = "Server port",
-    },
-    .{
-        .key = "LOG_LEVEL",
-        .required = false,
-                .defaultValue = "info",
-                .validatorsList = &.{validators.oneOf(&.{ "debug", "info", "warn", "error" })},
-        .description = "Logging level",
-    },
+ .{
+ .key = "DATABASE_URL",
+ .required = true,
+ .validatorsList = &.{ validators.required, validators.url },
+ .description = "Database connection URL",
+ },
+ .{
+ .key = "PORT",
+ .required = true,
+ .validatorsList = &.{ validators.required, validators.integer, validators.port },
+ .description = "Server port",
+ },
+ .{
+ .key = "LOG_LEVEL",
+ .required = false,
+ .defaultValue = "info",
+ .validatorsList = &.{validators.oneOf(&.{ "debug", "info", "warn", "error" })},
+ .description = "Logging level",
+ },
 });
 
 const errs = try env.validate(allocator, schema);
@@ -441,3 +440,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
+
+## Support
+
+If this project helps you, support its development through [GitHub Sponsors](https://github.com/sponsors/muhammad-fiaz).
